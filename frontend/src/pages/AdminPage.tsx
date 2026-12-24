@@ -677,7 +677,7 @@ const AdminPage = () => {
               </Box>
               <Typography
                 sx={{
-                  fontSize: { xs: '1.25rem', md: card.hero ? '1.5rem' : '1.75rem' },
+                  fontSize: { xs: '1rem', md: card.hero ? '1.5rem' : '1.75rem' },
                   fontWeight: 700,
                   color: card.hero ? card.color : 'var(--color-text-primary)',
                   fontFamily: 'var(--font-mono)',

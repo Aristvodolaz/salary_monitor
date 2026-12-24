@@ -9,45 +9,18 @@ interface CurrencyDisplayProps {
   showBadge?: boolean;
 }
 
-interface CoinBadgeProps {
-  size: 'sm' | 'md' | 'lg';
-}
-
-const BADGE_SIZES = {
-  sm: { wh: 14, fs: '0.55em', mr: 0.4 },
-  md: { wh: 18, fs: '0.6em',  mr: 0.5 },
-  lg: { wh: 28, fs: '0.62em', mr: 0.75 },
-};
-
-export const CoinBadge = ({ size }: CoinBadgeProps) => {
-  const s = BADGE_SIZES[size];
-  return (
-    <Box
-      component="span"
-      sx={{
-        display: 'inline-flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        width: s.wh,
-        height: s.wh,
-        borderRadius: '50%',
-        background: TOKENS.red,
-        color: 'white',
-        fontWeight: 700,
-        mr: s.mr,
-        flexShrink: 0,
-        verticalAlign: 'middle',
-        position: 'relative',
-        top: '-0.05em',
-        fontFamily: 'var(--font-display)',
-      }}
-    >
-      <Box component="span" sx={{ fontSize: s.fs, lineHeight: 1 }}>
-        К
-      </Box>
-    </Box>
-  );
-};
+// Буква нарисована контуром, а размеры в em: значок одинаков при любом шрифте и растёт вместе с суммой
+export const CoinBadge = () => (
+  <Box
+    component="svg"
+    viewBox="0 0 24 24"
+    aria-hidden
+    sx={{ width: '1em', height: '1em', mr: '0.3em', flexShrink: 0, position: 'relative', top: '0.135em' }}
+  >
+    <circle cx="12" cy="12" r="12" fill={TOKENS.red} />
+    <path d="M8.75 6.5v11M16 6.5 10 12l6 5.5" fill="none" stroke="#fff" strokeWidth="2.5" />
+  </Box>
+);
 
 const CurrencyDisplay: React.FC<CurrencyDisplayProps> = ({
   amount,
@@ -76,7 +49,7 @@ const CurrencyDisplay: React.FC<CurrencyDisplayProps> = ({
           letterSpacing: '-0.01em',
         }}
       >
-        {showBadge && <CoinBadge size="lg" />}
+        {showBadge && <CoinBadge />}
         {formattedAmount}
       </Box>
     );
@@ -96,7 +69,7 @@ const CurrencyDisplay: React.FC<CurrencyDisplayProps> = ({
           fontWeight: 500,
         }}
       >
-        {showBadge && <CoinBadge size="sm" />}
+        {showBadge && <CoinBadge />}
         {formattedAmount}
       </Box>
     );
@@ -114,7 +87,7 @@ const CurrencyDisplay: React.FC<CurrencyDisplayProps> = ({
         fontWeight: 500,
       }}
     >
-      {showBadge && <CoinBadge size="md" />}
+      {showBadge && <CoinBadge />}
       {formattedAmount}
     </Box>
   );

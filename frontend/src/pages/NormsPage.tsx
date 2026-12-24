@@ -13,12 +13,11 @@ import {
   Chip,
   Skeleton,
   TextField,
-  Grid,
   IconButton,
   TableSortLabel,
 } from '@mui/material';
 import { Refresh, KeyboardArrowDown, KeyboardArrowUp } from '@mui/icons-material';
-import { format, startOfMonth, endOfMonth, subMonths } from 'date-fns';
+import { format, parseISO, startOfMonth, endOfMonth, subMonths } from 'date-fns';
 import { normsAPI } from '../services/api';
 import { PageHeader } from '../components/ui/PageHeader';
 import { CustomPagination } from '../components/admin/CustomPagination';
@@ -82,9 +81,9 @@ const fmt = (n: number) => n.toLocaleString('ru-RU', { minimumFractionDigits: 2,
 const fmtInt = (n: number) => n.toLocaleString('ru-RU');
 
 /** Сумма с монеткой «К» перед числом. */
-const Money = ({ v, size = 'sm' }: { v: number; size?: 'sm' | 'md' }) => (
+const Money = ({ v }: { v: number }) => (
   <Box component="span" sx={{ display: 'inline-flex', alignItems: 'baseline' }}>
-    <CoinBadge size={size} />
+    <CoinBadge />
     {fmt(v)}
   </Box>
 );
@@ -316,6 +315,16 @@ const NormsPage = () => {
     total_amount:   filtered.reduce((s, e) => s + e.total_amount, 0),
   }), [filtered]);
 
+  // Операции без типа сервер включает только в «Итого»: показываем их, чтобы состав сходился с суммой
+  const untyped = totals.total_amount - totals.aei_amount - totals.picking_amount - totals.packing_amount;
+  const parts = [
+    { label: 'АЕИ', value: totals.aei_amount, color: 'var(--color-success)' },
+    { label: 'Комплектация', value: totals.picking_amount, color: 'var(--color-info)' },
+    { label: 'Упаковка', value: totals.packing_amount, color: 'var(--color-violet)' },
+    ...(untyped >= 0.01 ? [{ label: 'Тип не указан', value: untyped, color: 'var(--color-text-secondary)' }] : []),
+  ].map((p) => ({ ...p, share: totals.total_amount > 0 ? (p.value / totals.total_amount) * 100 : 0 }));
+  const fmtDate = (d: string) => format(parseISO(d), 'dd.MM.yyyy');
+
   return (
     <Box sx={{ pb: { xs: '56px', md: 0 } }}>
       <PageHeader
@@ -324,28 +333,36 @@ const NormsPage = () => {
 
       {error && <Alert severity="error" sx={{ mb: 3 }}>{error}</Alert>}
 
-      {/* Summary Cards */}
+      {/* Summary */}
       {!loading && employees.length > 0 && (
-        <Grid container spacing={2} sx={{ mb: 3 }}>
-          {[
-            { label: 'Сотрудников', value: totals.employees, color: 'var(--color-text-primary)' },
-            { label: 'АЕИ', value: <Money v={totals.aei_amount} size="md" />, color: 'var(--color-success)' },
-            { label: 'Комплектация', value: <Money v={totals.picking_amount} size="md" />, color: 'var(--color-info)' },
-            { label: 'Упаковка', value: <Money v={totals.packing_amount} size="md" />, color: 'var(--color-violet)' },
-            { label: 'Итого', value: <Money v={totals.total_amount} size="md" />, color: 'var(--color-gold)', hero: true },
-          ].map((card) => (
-            <Grid item xs={6} md={2.4} key={card.label}>
-              <Box sx={{ backgroundColor: 'var(--color-bg-surface)', border: `1px solid ${card.hero ? card.color : 'var(--color-border)'}`, borderRadius: 2, p: { xs: 1.5, xl: 2.5 }, height: '100%' }}>
-                <Typography sx={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--color-text-secondary)', mb: 1 }}>
-                  {card.label}
-                </Typography>
-                <Typography component="div" sx={{ fontSize: { xs: '1rem', md: '1.0625rem', xl: '1.5rem' }, fontWeight: 700, color: card.color, fontFamily: 'var(--font-mono)', lineHeight: 1.2 }}>
-                  {card.value}
-                </Typography>
+        <Box sx={{ mb: 3, p: { xs: 2, md: 3 }, display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 5fr) minmax(0, 6fr)' }, gap: { xs: 2, md: 3 }, alignItems: 'center', backgroundColor: 'var(--color-bg-surface)', border: '1px solid var(--color-border)', borderRadius: 2 }}>
+          <Box>
+            <Typography sx={{ fontSize: '0.875rem', color: 'var(--color-text-secondary)' }}>
+              Итого за {fmtDate(applied.from)} – {fmtDate(applied.to)}
+            </Typography>
+            <Typography component="div" sx={{ my: 0.5, fontSize: { xs: '1.625rem', sm: '2rem' }, fontWeight: 700, color: 'var(--color-gold)', fontFamily: 'var(--font-mono)', lineHeight: 1.3 }}>
+              <Money v={totals.total_amount} />
+            </Typography>
+            <Typography sx={{ fontSize: '0.875rem', color: 'var(--color-text-secondary)' }}>
+              Сотрудников: {totals.employees}
+            </Typography>
+          </Box>
+          <Box>
+            <Box aria-hidden sx={{ display: 'flex', gap: '2px', height: 10, mb: 1 }}>
+              {parts.filter((p) => p.value > 0).map((p) => (
+                <Box key={p.label} sx={{ flex: `${p.share} 0 0`, backgroundColor: p.color }} />
+              ))}
+            </Box>
+            {parts.map((p) => (
+              <Box key={p.label} sx={{ display: 'flex', alignItems: 'center', gap: 1, py: 0.5, fontSize: '0.875rem' }}>
+                <Box aria-hidden sx={{ width: 10, height: 10, borderRadius: '2px', flexShrink: 0, backgroundColor: p.color }} />
+                <Box component="span" sx={{ flex: 1 }}>{p.label}</Box>
+                <Box component="span" sx={{ fontFamily: 'var(--font-mono)', fontWeight: 600, whiteSpace: 'nowrap' }}><Money v={p.value} /></Box>
+                <Box component="span" sx={{ width: 40, textAlign: 'right', color: 'var(--color-text-secondary)' }}>{Math.round(p.share)}%</Box>
               </Box>
-            </Grid>
-          ))}
-        </Grid>
+            ))}
+          </Box>
+        </Box>
       )}
 
       {/* Controls */}

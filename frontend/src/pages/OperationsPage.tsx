@@ -329,11 +329,7 @@ const TypeBreakdown = ({ rows, total }: { rows: TypeShare[]; total: number }) =>
                     flexShrink: 0,
                   }}
                 >
-                  {Number(row.total_amount || 0).toLocaleString('ru-RU', {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2,
-                  })}{' '}
-                  К
+                  <CurrencyDisplay amount={Number(row.total_amount || 0)} />
                 </Typography>
               </Box>
               <LinearProgress
