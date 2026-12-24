@@ -94,7 +94,7 @@ export const CommandPalette = ({
       },
       {
         id: 'go-admin',
-        label: 'Перейти: Админ-панель',
+        label: 'Перейти: Комплектовщики',
         hint: '/admin',
         keywords: 'admin админ управление',
         icon: <AdminPanelSettings fontSize="small" />,
