@@ -83,8 +83,8 @@ const Layout = () => {
 
   const menuItems = isAdmin
     ? [
-        { text: 'Админ-панель', icon: <AdminPanelSettings />, path: '/admin' },
-        { text: 'Приемка и Хранение', icon: <Rule />, path: '/norms' },
+        { text: 'Комплектовщики', icon: <AdminPanelSettings />, path: '/admin' },
+        { text: 'Сборщики', icon: <Rule />, path: '/norms' },
         { text: 'Тарифы склада', icon: <Paid />, path: '/rates' },
       ]
     : [
@@ -436,18 +436,18 @@ const Layout = () => {
           )}
           {isAdmin && (
             <BottomNavigationAction
-              label="Админ"
+              label="Комплектовщики"
               icon={<AdminPanelSettings />}
               value="/admin"
-              aria-label="Перейти в админ-панель"
+              aria-label="Перейти к комплектовщикам"
             />
           )}
           {isAdmin && (
             <BottomNavigationAction
-              label="Нормативы"
+              label="Сборщики"
               icon={<Rule />}
               value="/norms"
-              aria-label="Перейти на нормативы WCR"
+              aria-label="Перейти к сборщикам"
             />
           )}
           {isAdmin && (
