@@ -15,6 +15,7 @@ import {
   Paper,
   Tooltip,
   Divider,
+  LinearProgress,
 } from '@mui/material';
 import {
   Dashboard,
@@ -31,7 +32,7 @@ import { alpha } from '@mui/material/styles';
 import { useAuth } from '../context/AuthContext';
 import { useThemeContext } from '../context/ThemeContext';
 import { TOKENS } from '../theme';
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import CommandPalette from './CommandPalette';
 
 const SIDEBAR_WIDTH = 240;
@@ -134,7 +135,7 @@ const Layout = () => {
             width: 32,
             height: 32,
             borderRadius: '8px',
-            background: `linear-gradient(135deg, ${TOKENS.red} 0%, ${TOKENS.redDim} 100%)`,
+            background: TOKENS.red,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -143,7 +144,6 @@ const Layout = () => {
             fontSize: '0.875rem',
             fontFamily: 'var(--font-display)',
             flexShrink: 0,
-            boxShadow: `0 2px 8px ${alpha(TOKENS.red, 0.4)}`,
           }}
         >
           К
@@ -187,6 +187,7 @@ const Layout = () => {
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
             <Typography
               component="button"
+              aria-label="Открыть палитру команд (Ctrl+K)"
               onClick={() => setPaletteOpen(true)}
               sx={{
                 border: '1px solid var(--color-border)',
@@ -194,7 +195,7 @@ const Layout = () => {
                 borderRadius: 1,
                 px: 0.75,
                 py: 0.25,
-                fontSize: '0.6875rem',
+                fontSize: '0.75rem',
                 color: 'var(--color-text-muted)',
                 cursor: 'pointer',
                 fontFamily: 'var(--font-mono)',
@@ -223,7 +224,7 @@ const Layout = () => {
                 width: 36,
                 height: 36,
                 borderRadius: '50%',
-                background: `linear-gradient(135deg, ${TOKENS.red} 0%, ${TOKENS.redDim} 100%)`,
+                background: TOKENS.red,
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -270,12 +271,12 @@ const Layout = () => {
             py: 1,
             mx: 0,
             width: '100%',
-            color: TOKENS.error,
+            color: 'var(--color-error)',
             '&:hover': {
               backgroundColor: alpha(TOKENS.error, 0.08),
             },
             '& .MuiListItemIcon-root': {
-              color: TOKENS.error,
+              color: 'var(--color-error)',
               minWidth: 36,
             },
           }}
@@ -357,7 +358,7 @@ const Layout = () => {
               width: 28,
               height: 28,
               borderRadius: '6px',
-              background: `linear-gradient(135deg, ${TOKENS.red} 0%, ${TOKENS.redDim} 100%)`,
+              background: TOKENS.red,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -383,6 +384,7 @@ const Layout = () => {
         component="main"
         sx={{
           flexGrow: 1,
+          minWidth: 0, // иначе широкая таблица растягивает всю страницу
           ml: { xs: 0, md: `${SIDEBAR_WIDTH}px` },
           mt: { xs: '56px', md: 0 },
           mb: { xs: '56px', md: 0 },
@@ -392,7 +394,9 @@ const Layout = () => {
         }}
       >
         <Box sx={{ width: '100%', maxWidth: 1360, mx: 'auto' }}>
-          <Outlet />
+          <Suspense fallback={<LinearProgress aria-label="Загрузка страницы" />}>
+            <Outlet />
+          </Suspense>
         </Box>
       </Box>
 
@@ -465,8 +469,8 @@ const Layout = () => {
             onClick={handleLogout}
             aria-label="Выйти из аккаунта"
             sx={{
-              color: `${alpha(TOKENS.error, 0.8)} !important`,
-              '&.Mui-selected': { color: `${TOKENS.error} !important` },
+              color: 'var(--color-error) !important',
+              '&.Mui-selected': { color: 'var(--color-error) !important' },
             }}
           />
         </BottomNavigation>

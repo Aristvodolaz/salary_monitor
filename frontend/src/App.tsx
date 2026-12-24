@@ -1,13 +1,15 @@
+import { lazy } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { Box, CircularProgress, Typography } from '@mui/material';
 import { useAuth } from './context/AuthContext';
 import LoginPage from './pages/LoginPage';
-import DashboardPage from './pages/DashboardPage';
-import OperationsPage from './pages/OperationsPage';
-import AdminPage from './pages/AdminPage';
-import NormsPage from './pages/NormsPage';
-import WarehouseRatesPage from './pages/WarehouseRatesPage';
 import Layout from './components/Layout';
+
+const DashboardPage = lazy(() => import('./pages/DashboardPage'));
+const OperationsPage = lazy(() => import('./pages/OperationsPage'));
+const AdminPage = lazy(() => import('./pages/AdminPage'));
+const NormsPage = lazy(() => import('./pages/NormsPage'));
+const WarehouseRatesPage = lazy(() => import('./pages/WarehouseRatesPage'));
 
 function App() {
   const { user, loading } = useAuth();

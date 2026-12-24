@@ -6,11 +6,9 @@ const BRAND_TOKENS = {
   redDim:      '#B71C1C',
   // gold differs per theme (darker on light bg for WCAG contrast)
   success: '#10B981',
-  warning: '#F59E0B',
   error:   '#EF4444',
-  info:    '#3B82F6',
-  fontDisplay: '"Onest", "Segoe UI", Arial, sans-serif',
-  fontMono:    '"JetBrains Mono", "Fira Code", monospace',
+  fontDisplay: '"Onest Variable", "Onest", "Segoe UI", Arial, sans-serif',
+  fontMono:    '"JetBrains Mono Variable", "JetBrains Mono", "Fira Code", monospace',
 };
 
 // ── Dark Mode Tokens ───────────────────────────────────────────────────────────
@@ -22,11 +20,17 @@ const DARK_TOKENS = {
   border:        '#252A3D',
   borderHover:   '#343B58',
   textPrimary:   '#EEF0F8',
-  textSecondary: '#6B7194',
-  textMuted:     '#3D4260',
+  textSecondary: '#A3A9C6',
+  textMuted:     '#8F95B5',
   textDisabled:  '#2A2F45',
   gold:          '#F59E0B',
   goldDim:       '#B45309',
+  // Цвета для текста: контраст не ниже 4.5:1 на всех фонах темы
+  redText:       '#FF6B6E',
+  errorText:     '#F87171',
+  successText:   '#34D399',
+  infoText:      '#60A5FA',
+  violetText:    '#A78BFA',
 };
 
 // ── Light Mode Tokens ──────────────────────────────────────────────────────────
@@ -38,11 +42,16 @@ const LIGHT_TOKENS = {
   border:        '#D8DBEF',
   borderHover:   '#B0B4D0',
   textPrimary:   '#0F1128',
-  textSecondary: '#555880',
-  textMuted:     '#8890B0',
+  textSecondary: '#4B4E75',
+  textMuted:     '#5F6588',
   textDisabled:  '#C0C4DC',
-  gold:          '#D97706',
-  goldDim:       '#92400E',
+  gold:          '#92400E',
+  goldDim:       '#78350F',
+  redText:       '#B91C1C',
+  errorText:     '#B91C1C',
+  successText:   '#065F46',
+  infoText:      '#1D4ED8',
+  violetText:    '#6D28D9',
 };
 
 // ── Backwards-compatible TOKENS export (dark + brand) ─────────────────────────
@@ -78,6 +87,11 @@ declare module '@mui/material/Typography' {
   }
 }
 
+// Минимальная зона нажатия на телефонах и планшетах
+const TOUCH_TARGET = {
+  '@media (pointer: coarse), (max-width: 899.95px)': { minWidth: 44, minHeight: 44 },
+};
+
 // ── Theme Factory ──────────────────────────────────────────────────────────────
 export function createAppTheme(mode: 'light' | 'dark') {
   const t = mode === 'dark' ? DARK_TOKENS : LIGHT_TOKENS;
@@ -106,24 +120,24 @@ export function createAppTheme(mode: 'light' | 'dark') {
         contrastText: isDark ? '#0A0D14' : '#FFFFFF',
       },
       success: {
-        main:  b.success,
-        light: isDark ? '#34D399' : '#059669',
-        dark:  '#059669',
+        main:  t.successText,
+        light: isDark ? '#6EE7B7' : '#059669',
+        dark:  isDark ? '#059669' : '#064E3B',
       },
       warning: {
-        main:  b.warning,
+        main:  t.gold,
         light: '#FCD34D',
         dark:  t.goldDim,
       },
       error: {
-        main:  b.error,
+        main:  t.errorText,
         light: '#F87171',
-        dark:  '#DC2626',
+        dark:  isDark ? '#DC2626' : '#991B1B',
       },
       info: {
-        main:  b.info,
+        main:  t.infoText,
         light: '#60A5FA',
-        dark:  '#2563EB',
+        dark:  isDark ? '#2563EB' : '#1E3A8A',
       },
       surface: {
         default:  t.bgSurface,
@@ -161,8 +175,6 @@ export function createAppTheme(mode: 'light' | 'dark') {
       label: {
         fontSize: '0.75rem',
         fontWeight: 600,
-        letterSpacing: '0.08em',
-        textTransform: 'uppercase' as const,
         color: t.textSecondary,
       },
       caption: { fontSize: '0.8125rem', lineHeight: 1.4 },
@@ -175,6 +187,7 @@ export function createAppTheme(mode: 'light' | 'dark') {
       MuiCssBaseline: {
         styleOverrides: `
           :root {
+            color-scheme: ${mode};
             --color-bg-base:        ${t.bgBase};
             --color-bg-surface:     ${t.bgSurface};
             --color-bg-elevated:    ${t.bgElevated};
@@ -194,9 +207,13 @@ export function createAppTheme(mode: 'light' | 'dark') {
             --color-gold-dim:       ${t.goldDim};
             --color-gold-muted:     ${alpha(t.gold, 0.10)};
             --color-gold-glow:      ${alpha(t.gold, 0.12)};
-            --color-success:        ${b.success};
+            --color-success:        ${t.successText};
+            --color-red-text:       ${t.redText};
+            --color-info:           ${t.infoText};
+            --color-info-muted:     ${alpha(t.infoText, 0.12)};
+            --color-violet:         ${t.violetText};
             --color-success-muted:  ${alpha(b.success, 0.12)};
-            --color-error:          ${b.error};
+            --color-error:          ${t.errorText};
             --color-error-muted:    ${alpha(b.error, 0.12)};
             --color-surface-hover:  ${alpha(t.textPrimary, 0.04)};
             --font-display:         ${b.fontDisplay};
@@ -204,17 +221,22 @@ export function createAppTheme(mode: 'light' | 'dark') {
           }
           html, body {
             background-color: ${t.bgBase};
-            background-image:
-              radial-gradient(circle at 10% 10%, ${alpha(b.red, isDark ? 0.08 : 0.04)} 0%, transparent 35%),
-              radial-gradient(circle at 90% 0%, ${alpha(t.gold, isDark ? 0.08 : 0.04)} 0%, transparent 30%);
           }
           ::selection {
             background: ${alpha(b.red, 0.22)};
             color: ${t.textPrimary};
           }
           * { box-sizing: border-box; }
+          @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+              animation-duration: 0.01ms !important;
+              animation-iteration-count: 1 !important;
+              transition-duration: 0.01ms !important;
+              scroll-behavior: auto !important;
+            }
+          }
           *:focus-visible {
-            outline: 2px solid ${alpha(b.red, 0.7)};
+            outline: 2px solid ${t.redText};
             outline-offset: 2px;
           }
           ::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -234,20 +256,16 @@ export function createAppTheme(mode: 'light' | 'dark') {
             padding: '10px 24px',
             textTransform: 'none',
             transition: 'all 200ms ease',
+            ...TOUCH_TARGET,
           },
           contained: {
-            background: `linear-gradient(135deg, ${b.red} 0%, ${b.redDim} 100%)`,
-            boxShadow: `0 2px 8px ${alpha(b.red, 0.35)}`,
+            backgroundColor: b.red,
             '&:hover': {
-              background: `linear-gradient(135deg, #FF3333 0%, ${b.red} 100%)`,
-              boxShadow: `0 4px 16px ${alpha(b.red, 0.5)}`,
-              transform: 'translateY(-1px)',
+              backgroundColor: b.redDim,
             },
-            '&:active': { transform: 'translateY(0)' },
             '&.Mui-disabled': {
-              background: t.bgElevated,
+              backgroundColor: t.bgElevated,
               color: t.textMuted,
-              boxShadow: 'none',
             },
           },
           outlined: {
@@ -266,13 +284,10 @@ export function createAppTheme(mode: 'light' | 'dark') {
             },
           },
           containedSecondary: {
-            background: `linear-gradient(135deg, ${t.gold} 0%, ${t.goldDim} 100%)`,
+            backgroundColor: t.gold,
             color: isDark ? '#0A0D14' : '#FFFFFF',
-            boxShadow: `0 2px 8px ${alpha(t.gold, 0.35)}`,
             '&:hover': {
-              background: `linear-gradient(135deg, #FBBF24 0%, ${t.gold} 100%)`,
-              boxShadow: `0 4px 16px ${alpha(t.gold, 0.5)}`,
-              transform: 'translateY(-1px)',
+              backgroundColor: isDark ? '#FBBF24' : t.goldDim,
             },
           },
         },
@@ -286,12 +301,6 @@ export function createAppTheme(mode: 'light' | 'dark') {
             border: `1px solid ${t.border}`,
             borderRadius: 12,
             boxShadow: isDark ? 'none' : '0 1px 4px rgba(0,0,0,0.06)',
-            transition: 'border-color 200ms ease, box-shadow 200ms ease, transform 200ms ease',
-            '&:hover': {
-              borderColor: t.borderHover,
-              boxShadow: isDark ? '0 6px 20px rgba(0,0,0,0.35)' : '0 8px 24px rgba(15,17,40,0.12)',
-              transform: 'translateY(-1px)',
-            },
           },
         },
       },
@@ -315,6 +324,7 @@ export function createAppTheme(mode: 'light' | 'dark') {
           root: {
             backgroundColor: t.bgElevated,
             borderRadius: 8,
+            '& .MuiInputBase-input::placeholder': { color: t.textMuted, opacity: 1 },
             '& .MuiOutlinedInput-notchedOutline': {
               borderColor: t.border,
               transition: 'border-color 200ms ease',
@@ -335,7 +345,7 @@ export function createAppTheme(mode: 'light' | 'dark') {
         styleOverrides: {
           root: {
             color: t.textSecondary,
-            '&.Mui-focused': { color: b.red },
+            '&.Mui-focused': { color: t.redText },
           },
         },
       },
@@ -347,9 +357,7 @@ export function createAppTheme(mode: 'light' | 'dark') {
               backgroundColor: t.bgElevated,
               color: t.textSecondary,
               fontWeight: 600,
-              fontSize: '0.75rem',
-              letterSpacing: '0.08em',
-              textTransform: 'uppercase',
+              fontSize: '0.8125rem',
               borderBottom: `2px solid ${t.border}`,
               padding: '12px 16px',
             },
@@ -407,9 +415,9 @@ export function createAppTheme(mode: 'light' | 'dark') {
             transition: 'all 200ms ease',
             '&.Mui-selected': {
               backgroundColor: alpha(b.red, 0.12),
-              color: b.red,
+              color: t.redText,
               boxShadow: `inset 3px 0 0 ${b.red}`,
-              '& .MuiListItemIcon-root': { color: b.red },
+              '& .MuiListItemIcon-root': { color: t.redText },
               '&:hover': { backgroundColor: alpha(b.red, 0.16) },
             },
             '&:hover': { backgroundColor: alpha(t.textPrimary, 0.04) },
@@ -443,8 +451,13 @@ export function createAppTheme(mode: 'light' | 'dark') {
             color: t.textSecondary,
             fontFamily: b.fontMono,
             fontSize: '0.8125rem',
+            '&.MuiChip-clickable': TOUCH_TARGET,
           },
         },
+      },
+
+      MuiTableSortLabel: {
+        styleOverrides: { root: TOUCH_TARGET },
       },
 
       MuiAlert: {
@@ -453,16 +466,16 @@ export function createAppTheme(mode: 'light' | 'dark') {
           standardError: {
             backgroundColor: alpha(b.error, 0.1),
             borderColor: alpha(b.error, 0.3),
-            color: isDark ? '#F87171' : '#DC2626',
+            color: t.errorText,
           },
           standardSuccess: {
             backgroundColor: alpha(b.success, 0.1),
             borderColor: alpha(b.success, 0.3),
-            color: isDark ? '#34D399' : '#059669',
+            color: t.successText,
           },
           standardWarning: {
-            backgroundColor: alpha(b.warning, 0.1),
-            borderColor: alpha(b.warning, 0.3),
+            backgroundColor: alpha(t.gold, 0.1),
+            borderColor: alpha(t.gold, 0.3),
             color: t.gold,
           },
         },
@@ -508,6 +521,7 @@ export function createAppTheme(mode: 'light' | 'dark') {
             '&:hover': {
               backgroundColor: alpha(t.textPrimary, 0.06),
             },
+            ...TOUCH_TARGET,
           },
         },
       },
@@ -517,6 +531,7 @@ export function createAppTheme(mode: 'light' | 'dark') {
           root: {
             backgroundColor: t.bgSurface,
             backgroundImage: 'none',
+            color: t.textPrimary,
             borderBottom: `1px solid ${t.border}`,
             boxShadow: 'none',
           },
@@ -537,14 +552,15 @@ export function createAppTheme(mode: 'light' | 'dark') {
           root: {
             color: t.textSecondary,
             minWidth: 0,
-            padding: '6px 12px',
+            padding: '6px 4px',
             '&.Mui-selected': {
-              color: b.red,
+              color: t.redText,
             },
           },
           label: {
             fontSize: '0.6875rem',
             fontWeight: 500,
+            letterSpacing: '-0.02em',
             '&.Mui-selected': {
               fontSize: '0.6875rem',
             },

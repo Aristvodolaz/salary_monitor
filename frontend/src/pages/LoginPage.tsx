@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Box, TextField, Button, Typography, Alert, MenuItem } from '@mui/material';
-import { alpha } from '@mui/material/styles';
 import { useAuth } from '../context/AuthContext';
 import { TOKENS } from '../theme';
 import { authAPI } from '../services/api';
@@ -83,18 +82,6 @@ const LoginPage = () => {
           justifyContent: 'center',
           alignItems: 'center',
           p: 8,
-          position: 'relative',
-          overflow: 'hidden',
-          '&::before': {
-            content: '""',
-            position: 'absolute',
-            inset: 0,
-            backgroundImage: `
-              radial-gradient(circle at 20% 50%, ${alpha(TOKENS.red, 0.07)} 0%, transparent 55%),
-              radial-gradient(circle at 80% 20%, ${alpha(TOKENS.gold, 0.05)} 0%, transparent 45%),
-              radial-gradient(circle at 60% 80%, ${alpha(TOKENS.red, 0.04)} 0%, transparent 40%)
-            `,
-          },
         }}
       >
         {/* Logo */}
@@ -103,7 +90,7 @@ const LoginPage = () => {
             width: 96,
             height: 96,
             borderRadius: '20px',
-            background: `linear-gradient(135deg, ${TOKENS.red} 0%, ${TOKENS.redDim} 100%)`,
+            background: TOKENS.red,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -112,7 +99,6 @@ const LoginPage = () => {
             color: 'white',
             fontFamily: 'var(--font-display)',
             mb: 4,
-            boxShadow: `0 16px 40px ${alpha(TOKENS.red, 0.4)}`,
           }}
         >
           К
@@ -152,20 +138,6 @@ const LoginPage = () => {
         >
           Система контроля баланса складских сотрудников
         </Typography>
-
-        {/* Decorative dots grid */}
-        <Box
-          sx={{
-            position: 'absolute',
-            bottom: 48,
-            right: 48,
-            width: 120,
-            height: 120,
-            backgroundImage: `radial-gradient(circle, var(--color-border) 1px, transparent 1px)`,
-            backgroundSize: '16px 16px',
-            opacity: 0.5,
-          }}
-        />
       </Box>
 
       {/* Right form panel */}
@@ -194,7 +166,7 @@ const LoginPage = () => {
               width: 64,
               height: 64,
               borderRadius: '14px',
-              background: `linear-gradient(135deg, ${TOKENS.red} 0%, ${TOKENS.redDim} 100%)`,
+              background: TOKENS.red,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -202,7 +174,6 @@ const LoginPage = () => {
               fontWeight: 800,
               color: 'white',
               mb: 2,
-              boxShadow: `0 8px 24px ${alpha(TOKENS.red, 0.4)}`,
             }}
           >
             К
@@ -221,13 +192,6 @@ const LoginPage = () => {
             border: '1px solid var(--color-border)',
             borderRadius: 3,
             p: { xs: 3, sm: 4 },
-            backdropFilter: 'blur(12px)',
-            WebkitBackdropFilter: 'blur(12px)',
-            animation: 'fadeSlideUp 0.4s ease both',
-            '@keyframes fadeSlideUp': {
-              from: { opacity: 0, transform: 'translateY(20px)' },
-              to: { opacity: 1, transform: 'translateY(0)' },
-            },
           }}
         >
           <Typography

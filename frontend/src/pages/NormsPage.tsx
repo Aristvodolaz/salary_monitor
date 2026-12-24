@@ -14,12 +14,14 @@ import {
   Skeleton,
   TextField,
   Grid,
+  IconButton,
+  TableSortLabel,
 } from '@mui/material';
 import { Refresh, KeyboardArrowDown, KeyboardArrowUp } from '@mui/icons-material';
-import { alpha } from '@mui/material/styles';
 import { format, startOfMonth, endOfMonth, subMonths } from 'date-fns';
 import { normsAPI } from '../services/api';
 import { PageHeader } from '../components/ui/PageHeader';
+import { CustomPagination } from '../components/admin/CustomPagination';
 import { CoinBadge } from '../components/CurrencyDisplay';
 
 // ── Types ──────────────────────────────────────────────────────────────────────
@@ -70,10 +72,10 @@ const MARCH_START = format(startOfMonth(prevMonth), 'yyyy-MM-dd');
 const MARCH_END   = format(endOfMonth(prevMonth),   'yyyy-MM-dd');
 
 const PICKING_TYPE_COLORS: Record<string, string> = {
-  'Коробочная комплектация': '#3B82F6',
-  'Штучная комплектация':    '#10B981',
-  'Упаковка':                '#F59E0B',
-  'Штучн.компл.однострочн':  '#8B5CF6',
+  'Коробочная комплектация': 'var(--color-info)',
+  'Штучная комплектация':    'var(--color-success)',
+  'Упаковка':                'var(--color-gold)',
+  'Штучн.компл.однострочн':  'var(--color-violet)',
 };
 
 const fmt = (n: number) => n.toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -89,13 +91,12 @@ const Money = ({ v, size = 'sm' }: { v: number; size?: 'sm' | 'md' }) => (
 
 // ── Sub-components ─────────────────────────────────────────────────────────────
 
-const HeaderCell = ({ children, sx = {} }: { children: React.ReactNode; sx?: object }) => (
+const HeaderCell = ({ children, sx = {}, sortDirection = false }: { children: React.ReactNode; sx?: object; sortDirection?: 'asc' | 'desc' | false }) => (
   <TableCell
+    sortDirection={sortDirection}
     sx={{
       fontWeight: 600,
       fontSize: '0.75rem',
-      textTransform: 'uppercase',
-      letterSpacing: '0.05em',
       color: 'var(--color-text-secondary)',
       backgroundColor: 'var(--color-bg-surface)',
       borderBottom: '1px solid var(--color-border)',
@@ -160,7 +161,7 @@ const ExpandedEmployeeDetail = ({
       {/* АЕИ-операции */}
       {detail.aei.length > 0 && (
         <Box sx={{ mb: 2 }}>
-          <Typography sx={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.07em', color: 'var(--color-text-secondary)', mb: 1 }}>
+          <Typography sx={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--color-text-secondary)', mb: 1 }}>
             АЕИ-операции (блок 1)
           </Typography>
           {detail.aei.map((row) => (
@@ -174,17 +175,17 @@ const ExpandedEmployeeDetail = ({
                 border: '1px solid var(--color-border)',
               }}
             >
-              <Typography sx={{ fontFamily: 'monospace', fontWeight: 700, fontSize: '0.78rem', minWidth: 90, color: 'var(--color-text-primary)' }}>
+              <Typography sx={{ fontFamily: 'var(--font-mono)', fontWeight: 700, fontSize: '0.78rem', minWidth: 90, color: 'var(--color-text-primary)' }}>
                 {row.wcr_code}
               </Typography>
               <Typography sx={{ fontSize: '0.8rem', flex: 1, color: 'var(--color-text-primary)' }}>
                 {row.description}
               </Typography>
-              <Chip label={row.norm_type} size="small" sx={{ fontSize: '0.65rem', height: 18 }} />
-              <Typography sx={{ fontFamily: 'monospace', fontSize: '0.8rem', minWidth: 70, textAlign: 'right' }}>
+              <Chip label={row.norm_type} size="small" sx={{ fontSize: '0.75rem', height: 18 }} />
+              <Typography sx={{ fontFamily: 'var(--font-mono)', fontSize: '0.8rem', minWidth: 70, textAlign: 'right' }}>
                 {fmtInt(row.total_aei)} АЕИ
               </Typography>
-              <Typography sx={{ fontFamily: 'monospace', fontWeight: 700, fontSize: '0.8rem', minWidth: 90, textAlign: 'right', color: '#10B981' }}>
+              <Typography sx={{ fontFamily: 'var(--font-mono)', fontWeight: 700, fontSize: '0.8rem', minWidth: 90, textAlign: 'right', color: 'var(--color-success)' }}>
                 <Money v={row.total_amount} />
               </Typography>
             </Box>
@@ -195,7 +196,7 @@ const ExpandedEmployeeDetail = ({
       {/* Picking-операции */}
       {detail.picking.length > 0 && (
         <Box>
-          <Typography sx={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.07em', color: 'var(--color-text-secondary)', mb: 1 }}>
+          <Typography sx={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--color-text-secondary)', mb: 1 }}>
             Комплектация (блок 2, АЕИ × ставка норм)
           </Typography>
           {detail.picking.map((row) => (
@@ -205,11 +206,11 @@ const ExpandedEmployeeDetail = ({
                 display: 'flex', alignItems: 'center', gap: 1.5,
                 px: 1.5, py: 0.75, mb: 0.5,
                 borderRadius: 1.5,
-                backgroundColor: alpha('#3B82F6', 0.04),
-                border: `1px solid ${alpha('#3B82F6', 0.2)}`,
+                backgroundColor: 'var(--color-bg-elevated)',
+                border: '1px solid var(--color-info-muted)',
               }}
             >
-              <Typography sx={{ fontFamily: 'monospace', fontWeight: 700, fontSize: '0.78rem', minWidth: 90, color: 'var(--color-text-primary)' }}>
+              <Typography sx={{ fontFamily: 'var(--font-mono)', fontWeight: 700, fontSize: '0.78rem', minWidth: 90, color: 'var(--color-text-primary)' }}>
                 {row.wcr_code}
               </Typography>
               <Typography sx={{ fontSize: '0.8rem', flex: 1 }}>
@@ -218,15 +219,15 @@ const ExpandedEmployeeDetail = ({
               <Chip
                 label={row.participant_area}
                 size="small"
-                sx={{ fontSize: '0.65rem', height: 18, fontWeight: 700,
-                  backgroundColor: alpha(PICKING_TYPE_COLORS[row.picking_type] ?? '#6B7194', 0.15),
+                sx={{ fontSize: '0.75rem', height: 18, fontWeight: 700,
+                  backgroundColor: 'var(--color-bg-surface)',
                   color: PICKING_TYPE_COLORS[row.picking_type] ?? 'var(--color-text-secondary)',
                 }}
               />
-              <Typography sx={{ fontFamily: 'monospace', fontSize: '0.8rem', minWidth: 80, textAlign: 'right' }}>
+              <Typography sx={{ fontFamily: 'var(--font-mono)', fontSize: '0.8rem', minWidth: 80, textAlign: 'right' }}>
                 {fmtInt(row.total_prod)} АЕИ
               </Typography>
-              <Typography sx={{ fontFamily: 'monospace', fontWeight: 700, fontSize: '0.8rem', minWidth: 90, textAlign: 'right', color: '#3B82F6' }}>
+              <Typography sx={{ fontFamily: 'var(--font-mono)', fontWeight: 700, fontSize: '0.8rem', minWidth: 90, textAlign: 'right', color: 'var(--color-info)' }}>
                 <Money v={row.total_amount} />
               </Typography>
             </Box>
@@ -246,7 +247,11 @@ const NormsPage = () => {
   const [startDate, setStartDate] = useState(MARCH_START);
   const [endDate, setEndDate]     = useState(MARCH_END);
   const [expandedId, setExpandedId] = useState<number | null>(null);
+  // Период, за который загружена таблица (поля дат могут уже отличаться)
+  const [applied, setApplied]     = useState({ from: MARCH_START, to: MARCH_END });
   const [search, setSearch]       = useState('');
+  const [page, setPage]           = useState(0);
+  const [rowsPerPage, setRowsPerPage] = useState(25);
   const [sortBy, setSortBy]       = useState<keyof NormsEmployee>('total_amount');
   const [sortDir, setSortDir]     = useState<'asc' | 'desc'>('desc');
 
@@ -257,7 +262,7 @@ const NormsPage = () => {
     setError(null);
     setExpandedId(null);
     normsAPI.getEmployees(from, to)
-      .then((r) => setEmployees(r.data))
+      .then((r) => { setEmployees(r.data); setApplied({ from, to }); setPage(0); })
       .catch(() => setError('Ошибка загрузки данных сотрудников'))
       .finally(() => setLoading(false));
   };
@@ -285,24 +290,21 @@ const NormsPage = () => {
   }, [filtered, sortBy, sortDir]);
 
   const handleSort = (col: keyof NormsEmployee) => {
+    setPage(0);
     if (sortBy === col) { setSortDir((d) => d === 'asc' ? 'desc' : 'asc'); }
     else { setSortBy(col); setSortDir(col === 'fio' ? 'asc' : 'desc'); }
   };
 
-  const SortLabel = ({ col, children }: { col: keyof NormsEmployee; children: React.ReactNode }) => (
-    <Box
-      component="span"
-      onClick={() => handleSort(col)}
-      sx={{ cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 0.5,
-        color: sortBy === col ? 'var(--color-text-primary)' : undefined,
-        '&:hover': { color: 'var(--color-text-primary)' },
-      }}
-    >
-      {children}
-      {sortBy === col && (
-        sortDir === 'asc' ? <KeyboardArrowUp sx={{ fontSize: 14 }} /> : <KeyboardArrowDown sx={{ fontSize: 14 }} />
-      )}
-    </Box>
+  const sortHead = (col: keyof NormsEmployee, label: string, sx: object = { textAlign: 'right' }) => (
+    <HeaderCell sx={sx} sortDirection={sortBy === col ? sortDir : false}>
+      <TableSortLabel
+        active={sortBy === col}
+        direction={sortBy === col ? sortDir : col === 'fio' ? 'asc' : 'desc'}
+        onClick={() => handleSort(col)}
+      >
+        {label}
+      </TableSortLabel>
+    </HeaderCell>
   );
 
   // Summary totals
@@ -317,7 +319,7 @@ const NormsPage = () => {
   return (
     <Box sx={{ pb: { xs: '56px', md: 0 } }}>
       <PageHeader
-        title="Приемка и Хранение"
+        title="Сборщики"
       />
 
       {error && <Alert severity="error" sx={{ mb: 3 }}>{error}</Alert>}
@@ -325,56 +327,24 @@ const NormsPage = () => {
       {/* Summary Cards */}
       {!loading && employees.length > 0 && (
         <Grid container spacing={2} sx={{ mb: 3 }}>
-          <Grid item xs={6} md={2.4}>
-            <Box sx={{ backgroundColor: 'var(--color-bg-surface)', border: '1px solid var(--color-border)', borderRadius: 2, p: { xs: 2, md: 2.5 }, height: '100%' }}>
-              <Typography sx={{ fontSize: '0.6875rem', fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--color-text-secondary)', mb: 1.5 }}>
-                Сотрудников
-              </Typography>
-              <Typography sx={{ fontSize: { xs: '1.25rem', md: '1.75rem' }, fontWeight: 700, color: 'var(--color-text-primary)', fontFamily: 'var(--font-mono)', lineHeight: 1.2 }}>
-                {totals.employees}
-              </Typography>
-            </Box>
-          </Grid>
-          <Grid item xs={6} md={2.4}>
-            <Box sx={{ backgroundColor: 'var(--color-bg-surface)', border: '1px solid var(--color-border)', borderRadius: 2, p: { xs: 2, md: 2.5 }, height: '100%' }}>
-              <Typography sx={{ fontSize: '0.6875rem', fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--color-text-secondary)', mb: 1.5 }}>
-                АЕИ
-              </Typography>
-              <Typography sx={{ fontSize: { xs: '1.25rem', md: '1.75rem' }, fontWeight: 700, color: '#10B981', fontFamily: 'var(--font-mono)', lineHeight: 1.2 }}>
-                <Money v={totals.aei_amount} size="md" />
-              </Typography>
-            </Box>
-          </Grid>
-          <Grid item xs={6} md={2.4}>
-            <Box sx={{ backgroundColor: 'var(--color-bg-surface)', border: '1px solid var(--color-border)', borderRadius: 2, p: { xs: 2, md: 2.5 }, height: '100%' }}>
-              <Typography sx={{ fontSize: '0.6875rem', fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--color-text-secondary)', mb: 1.5 }}>
-                Комплектация
-              </Typography>
-              <Typography sx={{ fontSize: { xs: '1.25rem', md: '1.75rem' }, fontWeight: 700, color: '#3B82F6', fontFamily: 'var(--font-mono)', lineHeight: 1.2 }}>
-                <Money v={totals.picking_amount} size="md" />
-              </Typography>
-            </Box>
-          </Grid>
-          <Grid item xs={6} md={2.4}>
-            <Box sx={{ backgroundColor: 'var(--color-bg-surface)', border: '1px solid var(--color-border)', borderRadius: 2, p: { xs: 2, md: 2.5 }, height: '100%' }}>
-              <Typography sx={{ fontSize: '0.6875rem', fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--color-text-secondary)', mb: 1.5 }}>
-                Упаковка
-              </Typography>
-              <Typography sx={{ fontSize: { xs: '1.25rem', md: '1.75rem' }, fontWeight: 700, color: '#8B5CF6', fontFamily: 'var(--font-mono)', lineHeight: 1.2 }}>
-                <Money v={totals.packing_amount} size="md" />
-              </Typography>
-            </Box>
-          </Grid>
-          <Grid item xs={6} md={2.4}>
-            <Box sx={{ backgroundColor: 'var(--color-bg-surface)', border: '1px solid var(--color-gold)', borderRadius: 2, p: { xs: 2, md: 2.5 }, height: '100%', boxShadow: `0 0 24px ${alpha('#F59E0B', 0.12)}` }}>
-              <Typography sx={{ fontSize: '0.6875rem', fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--color-text-secondary)', mb: 1.5 }}>
-                Итого
-              </Typography>
-              <Typography sx={{ fontSize: { xs: '1.25rem', md: '1.5rem' }, fontWeight: 700, color: 'var(--color-gold)', fontFamily: 'var(--font-mono)', lineHeight: 1.2 }}>
-                <Money v={totals.total_amount} size="md" />
-              </Typography>
-            </Box>
-          </Grid>
+          {[
+            { label: 'Сотрудников', value: totals.employees, color: 'var(--color-text-primary)' },
+            { label: 'АЕИ', value: <Money v={totals.aei_amount} size="md" />, color: 'var(--color-success)' },
+            { label: 'Комплектация', value: <Money v={totals.picking_amount} size="md" />, color: 'var(--color-info)' },
+            { label: 'Упаковка', value: <Money v={totals.packing_amount} size="md" />, color: 'var(--color-violet)' },
+            { label: 'Итого', value: <Money v={totals.total_amount} size="md" />, color: 'var(--color-gold)', hero: true },
+          ].map((card) => (
+            <Grid item xs={6} md={2.4} key={card.label}>
+              <Box sx={{ backgroundColor: 'var(--color-bg-surface)', border: `1px solid ${card.hero ? card.color : 'var(--color-border)'}`, borderRadius: 2, p: { xs: 1.5, xl: 2.5 }, height: '100%' }}>
+                <Typography sx={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--color-text-secondary)', mb: 1 }}>
+                  {card.label}
+                </Typography>
+                <Typography component="div" sx={{ fontSize: { xs: '1rem', md: '1.0625rem', xl: '1.5rem' }, fontWeight: 700, color: card.color, fontFamily: 'var(--font-mono)', lineHeight: 1.2 }}>
+                  {card.value}
+                </Typography>
+              </Box>
+            </Grid>
+          ))}
         </Grid>
       )}
 
@@ -414,7 +384,8 @@ const NormsPage = () => {
           size="small"
           placeholder="Поиск по имени или ШК сотрудника..."
           value={search}
-          onChange={(e) => setSearch(e.target.value)}
+          onChange={(e) => { setSearch(e.target.value); setPage(0); }}
+          inputProps={{ 'aria-label': 'Поиск по имени или ШК сотрудника' }}
           sx={{
             '& .MuiInputBase-input::placeholder': { color: 'var(--color-text-muted)' },
             '& .MuiOutlinedInput-root': { backgroundColor: 'var(--color-bg-surface)' },
@@ -447,24 +418,24 @@ const NormsPage = () => {
             )}
           </Box>
           <Typography variant="caption" sx={{ color: 'var(--color-text-muted)', fontFamily: 'var(--font-mono)' }}>
-            {startDate} — {endDate}
+            {applied.from} — {applied.to}
           </Typography>
         </Box>
 
         <TableContainer sx={{ maxHeight: 'calc(100vh - 320px)' }}>
-          <Table stickyHeader size="small">
+          <Table stickyHeader size="small" sx={{ '& .MuiTableCell-root.MuiTableCell-root': { px: 0.5, whiteSpace: 'nowrap' } }}>
             <TableHead>
               <TableRow>
                 <HeaderCell sx={{ width: 40, p: '12px 8px' }}>{''}</HeaderCell>
-                <HeaderCell><SortLabel col="fio">Сотрудник</SortLabel></HeaderCell>
-                <HeaderCell sx={{ textAlign: 'right' }}><SortLabel col="work_days">Дней</SortLabel></HeaderCell>
-                <HeaderCell sx={{ textAlign: 'right' }}><SortLabel col="total_aei">АЕИ</SortLabel></HeaderCell>
-                <HeaderCell sx={{ textAlign: 'right' }}><SortLabel col="aei_amount">Сумма АЕИ</SortLabel></HeaderCell>
-                <HeaderCell sx={{ textAlign: 'right' }}><SortLabel col="total_prod">АЕИ компл.</SortLabel></HeaderCell>
-                <HeaderCell sx={{ textAlign: 'right' }}><SortLabel col="picking_amount">Сумма компл.</SortLabel></HeaderCell>
-                <HeaderCell sx={{ textAlign: 'right' }}><SortLabel col="total_packing">АЕИ упак.</SortLabel></HeaderCell>
-                <HeaderCell sx={{ textAlign: 'right' }}><SortLabel col="packing_amount">Сумма упак.</SortLabel></HeaderCell>
-                <HeaderCell sx={{ textAlign: 'right', color: 'var(--color-gold)' }}><SortLabel col="total_amount">Итого</SortLabel></HeaderCell>
+                {sortHead('fio', 'Сотрудник', {})}
+                {sortHead('work_days', 'Дней')}
+                {sortHead('total_aei', 'АЕИ')}
+                {sortHead('aei_amount', 'Сумма АЕИ')}
+                {sortHead('total_prod', 'АЕИ компл.')}
+                {sortHead('picking_amount', 'Сумма компл.')}
+                {sortHead('total_packing', 'АЕИ упак.')}
+                {sortHead('packing_amount', 'Сумма упак.')}
+                {sortHead('total_amount', 'Итого', { textAlign: 'right', color: 'var(--color-gold)' })}
               </TableRow>
             </TableHead>
             <TableBody>
@@ -477,53 +448,58 @@ const NormsPage = () => {
                   </TableCell>
                 </TableRow>
               ) : (
-                sorted.map((emp) => (
+                sorted.slice(page * rowsPerPage, (page + 1) * rowsPerPage).map((emp) => (
                   <React.Fragment key={emp.user_id}>
                     <TableRow
                       onClick={() => setExpandedId(expandedId === emp.user_id ? null : emp.user_id)}
                       sx={{
                         cursor: 'pointer',
-                        '&:hover': { backgroundColor: alpha('#EF4444', 0.04) },
+                        '&:hover': { backgroundColor: 'var(--color-red-muted)' },
                         ...(expandedId === emp.user_id && {
-                          backgroundColor: alpha('#EF4444', 0.04),
+                          backgroundColor: 'var(--color-red-muted)',
                           '& .MuiTableCell-root': { borderBottom: 'none' },
                         }),
                       }}
                     >
                       <TableCell sx={{ textAlign: 'center', py: 0.5 }}>
-                        {expandedId === emp.user_id
-                          ? <KeyboardArrowUp fontSize="small" sx={{ color: 'var(--color-text-secondary)' }} />
-                          : <KeyboardArrowDown fontSize="small" sx={{ color: 'var(--color-text-secondary)' }} />
-                        }
+                        <IconButton
+                          size="small"
+                          aria-expanded={expandedId === emp.user_id}
+                          aria-label={`Операции сотрудника ${emp.fio}`}
+                          sx={{ color: 'var(--color-text-secondary)', p: 0.25 }}
+                          onClick={(e) => { e.stopPropagation(); setExpandedId(expandedId === emp.user_id ? null : emp.user_id); }}
+                        >
+                          {expandedId === emp.user_id ? <KeyboardArrowUp fontSize="small" /> : <KeyboardArrowDown fontSize="small" />}
+                        </IconButton>
                       </TableCell>
                       <TableCell>
-                        <Typography sx={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--color-text-primary)' }}>
+                        <Typography sx={{ fontSize: '0.85rem', fontWeight: 600, whiteSpace: 'normal', minWidth: 140, color: 'var(--color-text-primary)' }}>
                           {emp.fio}
                         </Typography>
-                        <Typography sx={{ fontSize: '0.7rem', color: 'var(--color-text-secondary)', fontFamily: 'monospace' }}>
+                        <Typography sx={{ fontSize: '0.75rem', color: 'var(--color-text-secondary)', fontFamily: 'var(--font-mono)' }}>
                           ШК: {emp.employee_id}
                         </Typography>
                       </TableCell>
-                      <TableCell sx={{ textAlign: 'right', fontFamily: 'monospace' }}>{emp.work_days}</TableCell>
-                      <TableCell sx={{ textAlign: 'right', fontFamily: 'monospace' }}>
+                      <TableCell sx={{ textAlign: 'right', fontFamily: 'var(--font-mono)' }}>{emp.work_days}</TableCell>
+                      <TableCell sx={{ textAlign: 'right', fontFamily: 'var(--font-mono)' }}>
                         {emp.total_aei > 0 ? fmtInt(emp.total_aei) : '—'}
                       </TableCell>
-                      <TableCell sx={{ textAlign: 'right', fontFamily: 'monospace', color: '#10B981', fontWeight: emp.aei_amount > 0 ? 700 : 400 }}>
+                      <TableCell sx={{ textAlign: 'right', fontFamily: 'var(--font-mono)', color: 'var(--color-success)', fontWeight: emp.aei_amount > 0 ? 700 : 400 }}>
                         {emp.aei_amount > 0 ? <Money v={emp.aei_amount} /> : '—'}
                       </TableCell>
-                      <TableCell sx={{ textAlign: 'right', fontFamily: 'monospace' }}>
+                      <TableCell sx={{ textAlign: 'right', fontFamily: 'var(--font-mono)' }}>
                         {emp.total_prod > 0 ? fmtInt(emp.total_prod) : '—'}
                       </TableCell>
-                      <TableCell sx={{ textAlign: 'right', fontFamily: 'monospace', color: '#3B82F6', fontWeight: emp.picking_amount > 0 ? 700 : 400 }}>
+                      <TableCell sx={{ textAlign: 'right', fontFamily: 'var(--font-mono)', color: 'var(--color-info)', fontWeight: emp.picking_amount > 0 ? 700 : 400 }}>
                         {emp.picking_amount > 0 ? <Money v={emp.picking_amount} /> : '—'}
                       </TableCell>
-                      <TableCell sx={{ textAlign: 'right', fontFamily: 'monospace' }}>
+                      <TableCell sx={{ textAlign: 'right', fontFamily: 'var(--font-mono)' }}>
                         {emp.total_packing > 0 ? fmtInt(emp.total_packing) : '—'}
                       </TableCell>
-                      <TableCell sx={{ textAlign: 'right', fontFamily: 'monospace', color: '#8B5CF6', fontWeight: emp.packing_amount > 0 ? 700 : 400 }}>
+                      <TableCell sx={{ textAlign: 'right', fontFamily: 'var(--font-mono)', color: 'var(--color-violet)', fontWeight: emp.packing_amount > 0 ? 700 : 400 }}>
                         {emp.packing_amount > 0 ? <Money v={emp.packing_amount} /> : '—'}
                       </TableCell>
-                      <TableCell sx={{ textAlign: 'right', fontFamily: 'monospace', fontWeight: 700, color: 'var(--color-text-primary)' }}>
+                      <TableCell sx={{ textAlign: 'right', fontFamily: 'var(--font-mono)', fontWeight: 700, color: 'var(--color-text-primary)' }}>
                         <Money v={emp.total_amount} />
                       </TableCell>
                     </TableRow>
@@ -531,20 +507,20 @@ const NormsPage = () => {
                       <TableRow>
                         <TableCell colSpan={10} sx={{ p: 0, border: 'none' }}>
                           <Box sx={{
-                            backgroundColor: alpha('#EF4444', 0.02),
-                            borderBottom: `2px solid ${alpha('#EF4444', 0.12)}`,
-                            borderLeft: `3px solid ${alpha('#EF4444', 0.4)}`,
+                            backgroundColor: 'var(--color-red-muted)',
+                            borderBottom: '2px solid var(--color-red-subtle)',
+                            borderLeft: '3px solid var(--color-red)',
                             pb: 1
                           }}>
                             <Box sx={{ px: 2.5, pt: 2, pb: 0.5, display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                              <Typography sx={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+                              <Typography sx={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--color-text-muted)' }}>
                                 Операции · {emp.fio}
                               </Typography>
                             </Box>
                             <ExpandedEmployeeDetail
                               userId={emp.user_id}
-                              startDate={startDate}
-                              endDate={endDate}
+                              startDate={applied.from}
+                              endDate={applied.to}
                             />
                           </Box>
                         </TableCell>
@@ -556,6 +532,15 @@ const NormsPage = () => {
             </TableBody>
           </Table>
         </TableContainer>
+        {!loading && sorted.length > 0 && (
+          <CustomPagination
+            count={sorted.length}
+            page={page}
+            rowsPerPage={rowsPerPage}
+            onPageChange={setPage}
+            onRowsPerPageChange={setRowsPerPage}
+          />
+        )}
       </Box>
     </Box>
   );

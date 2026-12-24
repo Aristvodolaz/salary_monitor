@@ -1,5 +1,4 @@
 import { Box } from '@mui/material';
-import { alpha } from '@mui/material/styles';
 import { TOKENS } from '../theme';
 
 interface CurrencyDisplayProps {
@@ -32,12 +31,11 @@ export const CoinBadge = ({ size }: CoinBadgeProps) => {
         width: s.wh,
         height: s.wh,
         borderRadius: '50%',
-        background: `linear-gradient(135deg, ${TOKENS.red} 0%, ${TOKENS.redDim} 100%)`,
+        background: TOKENS.red,
         color: 'white',
         fontWeight: 700,
         mr: s.mr,
         flexShrink: 0,
-        boxShadow: `0 2px 4px ${alpha(TOKENS.red, 0.4)}`,
         verticalAlign: 'middle',
         position: 'relative',
         top: '-0.05em',

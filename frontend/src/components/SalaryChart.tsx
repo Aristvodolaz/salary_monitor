@@ -1,4 +1,4 @@
-import { Card, CardContent, Typography, Box, Fade, Grow, Tooltip as MuiTooltip } from '@mui/material';
+import { Card, CardContent, Typography, Box, useMediaQuery, Tooltip as MuiTooltip } from '@mui/material';
 import {
   Area,
   XAxis,
@@ -25,6 +25,7 @@ interface SalaryChartProps {
 
 const SalaryChart: React.FC<SalaryChartProps> = ({ data, title = 'Динамика баланса' }) => {
   const muiTheme = useTheme();
+  const reduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
   const textSecondary = muiTheme.palette.text.secondary;
   const borderColor = muiTheme.palette.divider;
   const bgBase = muiTheme.palette.background.default;
@@ -99,7 +100,6 @@ const SalaryChart: React.FC<SalaryChartProps> = ({ data, title = 'Динамик
   };
 
   return (
-    <Grow in timeout={800}>
       <Card>
         <CardContent sx={{ p: { xs: 2, md: 3 } }}>
           <Box
@@ -158,7 +158,6 @@ const SalaryChart: React.FC<SalaryChartProps> = ({ data, title = 'Динамик
           </Box>
 
           {chartData.length > 0 ? (
-            <Fade in timeout={1000}>
               <Box>
                 <ResponsiveContainer width="100%" height={320}>
                   <ComposedChart
@@ -173,9 +172,6 @@ const SalaryChart: React.FC<SalaryChartProps> = ({ data, title = 'Динамик
                         <stop offset="60%" stopColor={primaryColor} stopOpacity={0.15} />
                         <stop offset="95%" stopColor={primaryColor} stopOpacity={0} />
                       </linearGradient>
-                      <filter id="shadow">
-                        <feDropShadow dx="0" dy="4" stdDeviation="4" floodOpacity="0.25" />
-                      </filter>
                     </defs>
                     <CartesianGrid
                       strokeDasharray="3 3"
@@ -204,27 +200,24 @@ const SalaryChart: React.FC<SalaryChartProps> = ({ data, title = 'Динамик
                       strokeWidth={2.5}
                       fillOpacity={1}
                       fill="url(#colorAmount)"
-                      animationDuration={1500}
-                      animationBegin={200}
+                      isAnimationActive={!reduceMotion}
+                      animationDuration={400}
                       dot={{
                         r: 4,
                         fill: primaryColor,
                         strokeWidth: 2,
                         stroke: bgBase,
-                        filter: 'url(#shadow)',
                       }}
                       activeDot={{
                         r: 7,
                         fill: accentColor,
                         strokeWidth: 3,
                         stroke: bgBase,
-                        filter: 'url(#shadow)',
                       }}
                     />
                   </ComposedChart>
                 </ResponsiveContainer>
               </Box>
-            </Fade>
           ) : (
             <Box sx={{ textAlign: 'center', py: 6 }}>
               <Typography variant="body2" sx={{ color: 'var(--color-text-secondary)' }}>
@@ -268,10 +261,8 @@ const SalaryChart: React.FC<SalaryChartProps> = ({ data, title = 'Динамик
                 <Box key={i} sx={{ textAlign: 'center', flex: 1 }}>
                   <Typography
                     sx={{
-                      fontSize: '0.6875rem',
+                      fontSize: '0.75rem',
                       color: 'var(--color-text-muted)',
-                      letterSpacing: '0.06em',
-                      textTransform: 'uppercase',
                       fontWeight: 600,
                       mb: 0.5,
                     }}
@@ -294,7 +285,6 @@ const SalaryChart: React.FC<SalaryChartProps> = ({ data, title = 'Динамик
           )}
         </CardContent>
       </Card>
-    </Grow>
   );
 };
 

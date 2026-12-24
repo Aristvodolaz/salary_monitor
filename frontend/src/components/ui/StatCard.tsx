@@ -30,23 +30,15 @@ export const StatCard = ({
   if (loading) return <SkeletonCard />;
 
   const isHero = variant === 'hero';
-  const isMuted = variant === 'muted';
   const trendPositive = trend && trend.value >= 0;
 
   return (
     <Card
       sx={{
         height: '100%',
-        backgroundImage: isHero
-          ? 'linear-gradient(135deg, var(--color-gold-muted) 0%, var(--color-bg-surface) 65%)'
-          : isMuted
-            ? 'linear-gradient(135deg, var(--color-bg-elevated) 0%, var(--color-bg-surface) 70%)'
-            : 'none',
         ...(isHero && {
           border: '2px solid var(--color-gold)',
-          boxShadow: '0 0 32px var(--color-gold-glow)',
         }),
-        ...(isMuted && { opacity: 0.9 }),
         ...sx,
       }}
     >
@@ -61,8 +53,6 @@ export const StatCard = ({
             sx={{
               fontSize: '0.75rem',
               fontWeight: 600,
-              letterSpacing: '0.08em',
-              textTransform: 'uppercase',
               color: isHero ? 'var(--color-gold)' : 'var(--color-text-secondary)',
             }}
           >
@@ -109,7 +99,7 @@ export const StatCard = ({
           <Box sx={{ display: 'flex', gap: 3, flexWrap: 'wrap' }}>
             {subStats.map((stat, i) => (
               <Box key={i}>
-                <Typography sx={{ fontSize: '0.6875rem', color: 'var(--color-text-muted)', mb: 0.25, letterSpacing: '0.04em', textTransform: 'uppercase', fontWeight: 600 }}>
+                <Typography sx={{ fontSize: '0.75rem', color: 'var(--color-text-muted)', mb: 0.25, fontWeight: 600 }}>
                   {stat.label}
                 </Typography>
                 <Typography sx={{ fontSize: '0.9375rem', fontWeight: 600, color: 'var(--color-text-secondary)', fontFamily: 'var(--font-mono)' }}>

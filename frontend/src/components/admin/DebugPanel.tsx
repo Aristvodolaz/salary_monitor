@@ -168,6 +168,7 @@ export const DebugPanel = ({ data, onClose }: DebugPanelProps) => {
         <Box sx={{ display: 'flex', gap: 0.5 }}>
           <IconButton
             size="small"
+            aria-label={collapsed ? 'Развернуть панель отладки' : 'Свернуть панель отладки'}
             onClick={(e) => { e.stopPropagation(); setCollapsed((c) => !c); }}
             sx={{ color: 'rgba(255,255,255,0.3)', p: 0.25 }}
           >
@@ -175,6 +176,7 @@ export const DebugPanel = ({ data, onClose }: DebugPanelProps) => {
           </IconButton>
           <IconButton
             size="small"
+            aria-label="Закрыть панель отладки"
             onClick={(e) => { e.stopPropagation(); onClose(); }}
             sx={{ color: 'rgba(255,255,255,0.3)', p: 0.25 }}
           >

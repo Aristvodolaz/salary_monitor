@@ -258,6 +258,7 @@ export const CommandPalette = ({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Найти действие... (например: операции, обновить, выйти)"
+            inputProps={{ 'aria-label': 'Найти действие' }}
             InputProps={{
               startAdornment: (
                 <InputAdornment position="start">
@@ -273,7 +274,7 @@ export const CommandPalette = ({
             <Box sx={{ px: 2, pb: 0.75 }}>
               <Typography
                 variant="caption"
-                sx={{ color: 'var(--color-text-muted)', letterSpacing: '0.06em', textTransform: 'uppercase' }}
+                sx={{ color: 'var(--color-text-muted)' }}
               >
                 Частые действия
               </Typography>

@@ -11,7 +11,6 @@ import {
 import { NavigateBefore, NavigateNext } from '@mui/icons-material';
 import { format } from 'date-fns';
 import { ru } from 'date-fns/locale';
-import { TOKENS } from '../../theme';
 import CurrencyDisplay from '../CurrencyDisplay';
 import type { AxiosResponse } from 'axios';
 import { adminAPI, type OperationDetailsResponse, type OperationRecord } from '../../services/api';
@@ -96,17 +95,15 @@ export const OperationDetails = memo(({
       {/* Заголовок детализации */}
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, py: 1, mb: 0.5 }}>
         <Typography sx={{
-          fontSize: '0.625rem',
+          fontSize: '0.75rem',
           fontWeight: 700,
           color: 'var(--color-text-muted)',
-          textTransform: 'uppercase',
-          letterSpacing: '0.08em',
         }}>
           Записи
         </Typography>
         <Box sx={{ flex: 1, height: '1px', backgroundColor: 'var(--color-border)' }} />
         <Typography sx={{
-          fontSize: '0.6875rem',
+          fontSize: '0.75rem',
           color: 'var(--color-text-muted)',
           fontFamily: 'var(--font-mono)',
         }}>
@@ -148,7 +145,7 @@ export const OperationDetails = memo(({
               {dateLabel} — {opType} — {rec.aei_count} АЕИ — <CurrencyDisplay amount={rec.rate || 0} variant="compact" /> — всего <Box
                 component="span"
                 sx={{
-                  color: TOKENS.gold,
+                  color: 'var(--color-gold)',
                   fontWeight: 700,
                 }}
               >
@@ -171,7 +168,7 @@ export const OperationDetails = memo(({
           borderTop: '1px solid var(--color-border)',
         }}>
           <Typography sx={{
-            fontSize: '0.6875rem',
+            fontSize: '0.75rem',
             color: 'var(--color-text-muted)',
             fontFamily: 'var(--font-mono)',
             mr: 0.5,
@@ -182,6 +179,7 @@ export const OperationDetails = memo(({
             <span>
               <IconButton
                 size="small"
+                aria-label="Предыдущая страница записей"
                 disabled={page === 0}
                 onClick={() => setPage((p) => p - 1)}
                 sx={{ color: 'var(--color-text-secondary)', p: 0.5 }}
@@ -194,6 +192,7 @@ export const OperationDetails = memo(({
             <span>
               <IconButton
                 size="small"
+                aria-label="Следующая страница записей"
                 disabled={page >= totalPages - 1}
                 onClick={() => setPage((p) => p + 1)}
                 sx={{ color: 'var(--color-text-secondary)', p: 0.5 }}

@@ -11,6 +11,7 @@ import {
   Alert,
   TextField,
   Button,
+  ButtonBase,
   Grid,
   IconButton,
   Collapse,
@@ -36,10 +37,6 @@ import {
   KeyboardArrowDown,
   KeyboardArrowUp,
   KeyboardArrowRight,
-  FirstPage,
-  LastPage,
-  NavigateBefore,
-  NavigateNext,
   BugReport,
   LockReset,
 } from '@mui/icons-material';
@@ -51,6 +48,7 @@ import { PageHeader } from '../components/ui/PageHeader';
 import { EmptyState } from '../components/ui/EmptyState';
 import { TOKENS } from '../theme';
 import { DebugPanel, type DebugPanelData } from '../components/admin/DebugPanel';
+import { CustomPagination } from '../components/admin/CustomPagination';
 import { OperationDetails } from '../components/admin/OperationDetails';
 
 // ── Helpers ────────────────────────────────────────────────────────────────────
@@ -81,7 +79,7 @@ const HighlightText = ({ text, query }: { text: string; query: string }) => {
         component="mark"
         sx={{
           backgroundColor: 'var(--color-red-muted)',
-          color: 'var(--color-red)',
+          color: 'var(--color-red-text)',
           borderRadius: '2px',
           px: 0.25,
           fontWeight: 700,
@@ -183,36 +181,37 @@ const ExpandedEmployeeRow = ({ employeeId, startDate, endDate }: ExpandedRowProp
         return (
           <Box key={key} sx={{ mb: 0.75 }}>
             {/* Уровень 2 — Агрегат операции (кликабельная строка) */}
-            <Box
+            <ButtonBase
+              component="div"
               onClick={() => handleToggleOp(key)}
+              aria-expanded={Boolean(expandedOps.get(key))}
               sx={{
                 display: 'flex',
+                width: '100%',
+                textAlign: 'left',
                 alignItems: 'center',
                 gap: 1.5,
                 px: 1.5,
                 py: 1,
                 borderRadius: 1.5,
                 backgroundColor: expandedOps.get(key)
-                  ? alpha(TOKENS.gold, 0.06)
+                  ? 'var(--color-gold-muted)'
                   : 'var(--color-bg-elevated)',
-                border: `1px solid ${expandedOps.get(key) ? alpha(TOKENS.gold, 0.25) : 'var(--color-border-subtle)'}`,
+                border: `1px solid ${expandedOps.get(key) ? 'var(--color-gold)' : 'var(--color-border-subtle)'}`,
                 cursor: 'pointer',
                 transition: 'all 150ms ease',
                 '&:hover': {
-                  backgroundColor: alpha(TOKENS.gold, 0.04),
-                  borderColor: alpha(TOKENS.gold, 0.2),
+                  backgroundColor: 'var(--color-gold-muted)',
+                  borderColor: 'var(--color-gold)',
                 },
               }}
             >
               {/* Иконка раскрытия */}
-              <IconButton
-                size="small"
-                sx={{ color: 'var(--color-text-muted)', p: 0.25, pointerEvents: 'none' }}
-              >
+              <Box component="span" sx={{ display: 'inline-flex', color: 'var(--color-text-muted)' }}>
                 {expandedOps.get(key)
                   ? <KeyboardArrowDown fontSize="small" />
                   : <KeyboardArrowRight fontSize="small" />}
-              </IconButton>
+              </Box>
 
               {/* Формат: "Пополнение — 26987 АЕИ — 15896" */}
               <Typography sx={{
@@ -229,23 +228,23 @@ const ExpandedEmployeeRow = ({ employeeId, startDate, endDate }: ExpandedRowProp
                   label={summary.participant_area}
                   size="small"
                   sx={{
-                    fontSize: '0.625rem',
+                    fontSize: '0.75rem',
                     height: 18,
-                    backgroundColor: alpha(TOKENS.info, 0.1),
-                    color: TOKENS.info,
-                    border: `1px solid ${alpha(TOKENS.info, 0.2)}`,
+                    backgroundColor: 'var(--color-info-muted)',
+                    color: 'var(--color-info)',
+                    border: '1px solid var(--color-info)',
                   }}
                 />
               )}
 
               <Typography sx={{
-                fontSize: '0.6875rem',
+                fontSize: '0.75rem',
                 color: 'var(--color-text-muted)',
                 fontFamily: 'var(--font-mono)',
               }}>
                 {summary.operations_count} оп.
               </Typography>
-            </Box>
+            </ButtonBase>
 
             {/* Уровень 3 — Детализация (раскрывается при клике) */}
             <Collapse in={expandedOps.get(key)} timeout={200} unmountOnExit>
@@ -254,7 +253,7 @@ const ExpandedEmployeeRow = ({ employeeId, startDate, endDate }: ExpandedRowProp
                   sx={{
                     ml: 3,
                     mt: 0.75,
-                    borderLeft: `2px solid ${alpha(TOKENS.gold, 0.2)}`,
+                    borderLeft: '2px solid var(--color-gold)',
                     pl: 1.5,
                   }}
                 >
@@ -271,130 +270,6 @@ const ExpandedEmployeeRow = ({ employeeId, startDate, endDate }: ExpandedRowProp
           </Box>
         );
       })}
-    </Box>
-  );
-};
-
-// ── Custom Pagination ──────────────────────────────────────────────────────────
-interface PaginationProps {
-  count: number;
-  page: number;
-  rowsPerPage: number;
-  onPageChange: (p: number) => void;
-  onRowsPerPageChange: (rpp: number) => void;
-}
-
-const CustomPagination = ({
-  count,
-  page,
-  rowsPerPage,
-  onPageChange,
-  onRowsPerPageChange,
-}: PaginationProps) => {
-  const [jumpVal, setJumpVal] = useState('');
-  const totalPages = Math.max(1, Math.ceil(count / rowsPerPage));
-  const from = count === 0 ? 0 : page * rowsPerPage + 1;
-  const to = Math.min((page + 1) * rowsPerPage, count);
-
-  const handleJump = () => {
-    const p = parseInt(jumpVal, 10) - 1;
-    if (!isNaN(p) && p >= 0 && p < totalPages) onPageChange(p);
-    setJumpVal('');
-  };
-
-  return (
-    <Box
-      sx={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        flexWrap: 'wrap',
-        gap: 1,
-        px: 2,
-        py: 1.25,
-        borderTop: '1px solid var(--color-border)',
-        backgroundColor: 'var(--color-bg-elevated)',
-      }}
-    >
-      {/* Range info + rows per page */}
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-        <Typography variant="body2" sx={{ color: 'var(--color-text-secondary)', fontFamily: 'var(--font-mono)', fontSize: '0.8125rem', whiteSpace: 'nowrap' }}>
-          {from}–{to} из {count}
-        </Typography>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-          {[10, 25, 50, 100].map((rpp) => (
-            <Chip
-              key={rpp}
-              label={rpp}
-              size="small"
-              onClick={() => { onRowsPerPageChange(rpp); onPageChange(0); }}
-              variant={rowsPerPage === rpp ? 'filled' : 'outlined'}
-              color={rowsPerPage === rpp ? 'primary' : 'default'}
-              sx={{ fontSize: '0.6875rem', height: 24, cursor: 'pointer' }}
-            />
-          ))}
-        </Box>
-      </Box>
-
-      {/* Navigation controls */}
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-        <Tooltip title="Первая страница">
-          <span>
-            <IconButton size="small" disabled={page === 0} onClick={() => onPageChange(0)}>
-              <FirstPage fontSize="small" />
-            </IconButton>
-          </span>
-        </Tooltip>
-        <Tooltip title="Назад">
-          <span>
-            <IconButton size="small" disabled={page === 0} onClick={() => onPageChange(page - 1)}>
-              <NavigateBefore fontSize="small" />
-            </IconButton>
-          </span>
-        </Tooltip>
-
-        {/* Page indicator */}
-        <Typography sx={{ fontSize: '0.8125rem', color: 'var(--color-text-secondary)', px: 1, whiteSpace: 'nowrap' }}>
-          {page + 1} / {totalPages}
-        </Typography>
-
-        <Tooltip title="Вперёд">
-          <span>
-            <IconButton size="small" disabled={page >= totalPages - 1} onClick={() => onPageChange(page + 1)}>
-              <NavigateNext fontSize="small" />
-            </IconButton>
-          </span>
-        </Tooltip>
-        <Tooltip title="Последняя страница">
-          <span>
-            <IconButton size="small" disabled={page >= totalPages - 1} onClick={() => onPageChange(totalPages - 1)}>
-              <LastPage fontSize="small" />
-            </IconButton>
-          </span>
-        </Tooltip>
-
-        {/* Jump to page */}
-        {totalPages > 5 && (
-          <TextField
-            size="small"
-            value={jumpVal}
-            onChange={(e) => setJumpVal(e.target.value.replace(/\D/g, ''))}
-            onKeyDown={(e) => e.key === 'Enter' && handleJump()}
-            onBlur={handleJump}
-            placeholder="Стр."
-            sx={{
-              ml: 0.5,
-              width: 60,
-              '& .MuiInputBase-input': {
-                fontSize: '0.8125rem',
-                textAlign: 'center',
-                py: 0.5,
-                px: 1,
-              },
-            }}
-          />
-        )}
-      </Box>
     </Box>
   );
 };
@@ -515,7 +390,7 @@ const AdminPage = () => {
     period === 'today' ? 'Сегодня'
     : period === 'week' ? 'Неделя'
     : period === 'month' ? 'Месяц'
-    : 'Кастомный';
+    : 'Период';
 
   // ── Filtered + paginated data ────────────────────────────────────────────────
   const filtered = useMemo(() => {
@@ -680,7 +555,7 @@ const AdminPage = () => {
 
     window.addEventListener('keydown', onAdminHotkeys);
     return () => window.removeEventListener('keydown', onAdminHotkeys);
-  }, [expandedId]);
+  }); // без зависимостей: обработчик всегда видит текущие даты и склад
 
   useEffect(() => {
     const onRefresh = () => { loadData(); };
@@ -706,18 +581,18 @@ const AdminPage = () => {
       window.removeEventListener('bm:admin-set-period', onSetPeriod as EventListener);
       window.removeEventListener('bm:admin-apply-saved-range', onApplySavedRange);
     };
-  }, [applyPeriod, applySavedRange]);
+  }); // без зависимостей: иначе экспорт уходит за старый период
 
   // ── Stat cards ───────────────────────────────────────────────────────────────
   const statCards = [
-    { label: 'Активных сотрудников', icon: People, value: stats?.active_employees || 0, color: TOKENS.info },
-    { label: 'Всего операций', icon: Assignment, value: stats?.total_operations || 0, color: TOKENS.gold },
-    { label: 'Всего АЕИ', icon: Inventory2, value: stats?.total_aei || 0, color: TOKENS.success },
+    { label: 'Активных сотрудников', icon: People, value: stats?.active_employees || 0, color: 'var(--color-info)' },
+    { label: 'Всего операций', icon: Assignment, value: stats?.total_operations || 0, color: 'var(--color-gold)' },
+    { label: 'Всего АЕИ', icon: Inventory2, value: stats?.total_aei || 0, color: 'var(--color-success)' },
     {
       label: 'Сумма выплат',
       icon: AccountBalance,
       value: <CurrencyDisplay amount={stats?.total_amount || 0} decimals={0} />,
-      color: TOKENS.red,
+      color: 'var(--color-red-text)',
       hero: true,
     },
   ];
@@ -738,24 +613,24 @@ const AdminPage = () => {
   return (
     <Box sx={{ pb: bottomOffset }}>
       <PageHeader
-        title="Админ-панель"
-        actions={
+        title="Комплектовщики"
+        actions={import.meta.env.DEV && (
           <Box sx={{ display: 'flex', gap: 1 }}>
             <Tooltip title="Панель отладки">
               <IconButton
                 size="small"
                 onClick={() => setDebugVisible((v) => !v)}
                 sx={{
-                  color: debugVisible ? TOKENS.gold : 'var(--color-text-muted)',
-                  backgroundColor: debugVisible ? alpha(TOKENS.gold, 0.1) : 'transparent',
-                  border: `1px solid ${debugVisible ? alpha(TOKENS.gold, 0.3) : 'var(--color-border)'}`,
+                  color: debugVisible ? 'var(--color-gold)' : 'var(--color-text-muted)',
+                  backgroundColor: debugVisible ? 'var(--color-gold-muted)' : 'transparent',
+                  border: `1px solid ${debugVisible ? 'var(--color-gold)' : 'var(--color-border)'}`,
                 }}
               >
                 <BugReport fontSize="small" />
               </IconButton>
             </Tooltip>
           </Box>
-        }
+        )}
       />
 
       {error && <Alert severity="error" sx={{ mb: 3 }}>{error}</Alert>}
@@ -772,7 +647,6 @@ const AdminPage = () => {
                 borderRadius: 2,
                 p: { xs: 2, md: 2.5 },
                 height: '100%',
-                ...(card.hero && { boxShadow: `0 0 24px ${alpha(card.color, 0.12)}` }),
               }}
             >
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 1.5 }}>
@@ -781,8 +655,8 @@ const AdminPage = () => {
                     width: 32,
                     height: 32,
                     borderRadius: '8px',
-                    backgroundColor: alpha(card.color, 0.12),
-                    border: `1px solid ${alpha(card.color, 0.25)}`,
+                    backgroundColor: 'var(--color-bg-elevated)',
+                    border: '1px solid var(--color-border)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -793,10 +667,8 @@ const AdminPage = () => {
                 </Box>
                 <Typography
                   sx={{
-                    fontSize: '0.6875rem',
+                    fontSize: '0.75rem',
                     fontWeight: 600,
-                    letterSpacing: '0.06em',
-                    textTransform: 'uppercase',
                     color: 'var(--color-text-secondary)',
                   }}
                 >
@@ -873,8 +745,9 @@ const AdminPage = () => {
           {/* Warehouse selector */}
           {warehouses.length > 0 && (
             <FormControl size="small" sx={{ minWidth: 140 }}>
-              <InputLabel>Склад</InputLabel>
+              <InputLabel id="admin-warehouse-label">Склад</InputLabel>
               <Select
+                labelId="admin-warehouse-label"
                 label="Склад"
                 value={selectedWarehouseId}
                 onChange={(e) => { setSelectedWarehouseId(e.target.value as number | ''); setPage(0); }}
@@ -889,7 +762,7 @@ const AdminPage = () => {
         </Box>
 
         {/* Action buttons */}
-        <Box sx={{ display: 'flex', gap: 1, ml: { xs: 0, sm: 'auto' } }}>
+        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, ml: { xs: 0, sm: 'auto' } }}>
           <Button variant="contained" size="small" startIcon={<Refresh />} onClick={loadData}>
             Обновить
           </Button>
@@ -926,6 +799,7 @@ const AdminPage = () => {
           inputRef={searchInputRef}
           placeholder="Поиск по имени или ШК сотрудника..."
           value={searchInput}
+          inputProps={{ 'aria-label': 'Поиск по имени или ШК сотрудника' }}
           onChange={(e) => handleSearchChange(e.target.value)}
           InputProps={{
             startAdornment: (
@@ -937,6 +811,7 @@ const AdminPage = () => {
               <InputAdornment position="end">
                 <IconButton
                   size="small"
+                  aria-label="Очистить поиск"
                   onClick={() => { setSearchInput(''); setSearch(''); setPage(0); }}
                   edge="end"
                 >
@@ -987,7 +862,7 @@ const AdminPage = () => {
           >
             Снять выбор
           </Button>
-          <Chip size="small" label="Hotkeys: F поиск · R обновить · E excel" />
+          <Chip size="small" label="Клавиши: F поиск, R обновить, E Excel" />
         </Box>
       )}
 
@@ -1102,16 +977,6 @@ const AdminPage = () => {
                       {/* Main row */}
                       <TableRow
                         onClick={() => handleToggleExpand(emp)}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter' || e.key === ' ') {
-                            e.preventDefault();
-                            handleToggleExpand(emp);
-                          }
-                        }}
-                        role="button"
-                        tabIndex={0}
-                        aria-expanded={isExpanded}
-                        aria-label={`Показать операции сотрудника ${emp.fio}`}
                         sx={{
                           cursor: 'pointer',
                           '&:hover': { backgroundColor: alpha(TOKENS.red, 0.04) },
@@ -1125,6 +990,8 @@ const AdminPage = () => {
                         <TableCell sx={{ p: '8px 8px 8px 16px' }}>
                           <IconButton
                             size="small"
+                            aria-expanded={isExpanded}
+                            aria-label={`Операции сотрудника ${emp.fio}`}
                             sx={{ color: 'var(--color-text-muted)', p: 0.25 }}
                             onClick={(e) => { e.stopPropagation(); handleToggleExpand(emp); }}
                           >
@@ -1151,7 +1018,7 @@ const AdminPage = () => {
                                 justifyContent: 'center',
                                 fontSize: '0.75rem',
                                 fontWeight: 700,
-                                color: TOKENS.red,
+                                color: 'var(--color-red-text)',
                                 flexShrink: 0,
                                 fontFamily: 'var(--font-display)',
                               }}
@@ -1224,13 +1091,13 @@ const AdminPage = () => {
                             >
                               {/* Expanded header */}
                               <Box sx={{ px: 2.5, pt: 2, pb: 0.5, display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                                <Typography sx={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+                                <Typography sx={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--color-text-muted)' }}>
                                   Операции · {emp.fio}
                                 </Typography>
                                 <Chip
                                   label={`${startDate} — ${endDate}`}
                                   size="small"
-                                  sx={{ fontSize: '0.625rem', fontFamily: 'var(--font-mono)', height: 20 }}
+                                  sx={{ fontSize: '0.75rem', fontFamily: 'var(--font-mono)', height: 20 }}
                                 />
                               </Box>
 

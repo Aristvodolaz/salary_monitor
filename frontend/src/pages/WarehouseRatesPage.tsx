@@ -121,6 +121,11 @@ const WarehouseRatesPage = () => {
     }
   };
 
+  const onReset = (row: RateRow) => {
+    if (!window.confirm(`Вернуть общую ставку ${fmt(row.default_rate)} для ${row.wcr_code}?\nСуммы операций с ${effectiveFrom.split('-').reverse().join('.')} будут пересчитаны.`)) return;
+    submit(row, null);
+  };
+
   const onSave = (row: RateRow) => {
     const parsed = parseInput(edits[row.wcr_code] ?? '');
     if (parsed === 'invalid') {
@@ -161,17 +166,18 @@ const WarehouseRatesPage = () => {
         />
         <TextField
           size="small" placeholder="Поиск по коду, названию, участку…" value={search}
+          inputProps={{ 'aria-label': 'Поиск по коду, названию или участку' }}
           onChange={(e) => setSearch(e.target.value)} sx={{ flex: 1, minWidth: 240 }}
         />
       </Box>
 
       <Box sx={{ backgroundColor: 'var(--color-bg-surface)', border: '1px solid var(--color-border)', borderRadius: 2, overflow: 'hidden' }}>
         <TableContainer sx={{ maxHeight: 'calc(100vh - 340px)' }}>
-          <Table stickyHeader size="small">
+          <Table stickyHeader size="small" sx={{ '& .MuiTableCell-root.MuiTableCell-root': { px: 1 } }}>
             <TableHead>
               <TableRow>
                 {['Код', 'Операция', 'Участок', 'Общая ставка', 'Ставка склада', 'Новая ставка', ''].map((h, i) => (
-                  <TableCell key={i} sx={{ fontWeight: 600, fontSize: '0.75rem', textTransform: 'uppercase', whiteSpace: 'nowrap', textAlign: i >= 3 && i <= 5 ? 'right' : 'left' }}>
+                  <TableCell key={i} sx={{ fontWeight: 600, fontSize: '0.75rem', whiteSpace: 'nowrap', textAlign: i >= 3 && i <= 5 ? 'right' : 'left' }}>
                     {h}
                   </TableCell>
                 ))}
@@ -198,7 +204,7 @@ const WarehouseRatesPage = () => {
                       <TableCell sx={{ textAlign: 'right', fontFamily: 'monospace' }}>
                         {r.custom_rate !== null ? (
                           <Box component="span" sx={{ display: 'inline-flex', gap: 1, alignItems: 'center' }}>
-                            <Chip size="small" label="свой" color="primary" sx={{ height: 18, fontSize: '0.65rem' }} />
+                            <Chip size="small" label="свой" color="primary" sx={{ height: 18, fontSize: '0.75rem' }} />
                             <b>{fmt(r.custom_rate)}</b>
                           </Box>
                         ) : (
@@ -210,7 +216,7 @@ const WarehouseRatesPage = () => {
                           size="small" value={edit ?? ''} placeholder="0,00" disabled={busy}
                           onChange={(e) => setEdits((p) => ({ ...p, [r.wcr_code]: e.target.value }))}
                           onKeyDown={(e) => { if (e.key === 'Enter') onSave(r); }}
-                          inputProps={{ inputMode: 'decimal', style: { textAlign: 'right', fontFamily: 'monospace' } }}
+                          inputProps={{ 'aria-label': `Новая ставка: ${r.wcr_code}, ${r.description}`, inputMode: 'decimal', style: { textAlign: 'right', fontFamily: 'monospace' } }}
                         />
                       </TableCell>
                       <TableCell sx={{ whiteSpace: 'nowrap' }}>
@@ -219,7 +225,7 @@ const WarehouseRatesPage = () => {
                         </Button>
                         {r.custom_rate !== null && (
                           <Button size="small" startIcon={<RestartAlt />} disabled={busy} sx={{ ml: 0.5 }}
-                            onClick={() => submit(r, null)}>
+                            onClick={() => onReset(r)}>
                             Общая
                           </Button>
                         )}

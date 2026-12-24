@@ -117,10 +117,9 @@ const OperationCard = ({ op }: { op: OperationRow }) => {
         </Typography>
         <Typography
           sx={{
-            fontSize: '0.6875rem',
+            fontSize: '0.75rem',
             fontFamily: 'var(--font-mono)',
             color: 'var(--color-text-muted)',
-            opacity: 0.6,
           }}
         >
           #{op.operation_id}
@@ -142,10 +141,8 @@ const OperationCard = ({ op }: { op: OperationRow }) => {
 
         <Typography
           sx={{
-            fontSize: '0.625rem',
+            fontSize: '0.75rem',
             fontWeight: 700,
-            letterSpacing: '0.08em',
-            textTransform: 'uppercase',
             color: 'var(--color-gold)',
             mb: 0.5,
           }}
@@ -175,7 +172,7 @@ const OperationCard = ({ op }: { op: OperationRow }) => {
           {formula && (
             <Typography
               sx={{
-                fontSize: '0.6875rem',
+                fontSize: '0.75rem',
                 fontFamily: 'var(--font-mono)',
                 color: 'var(--color-text-secondary)',
                 fontWeight: 500,
@@ -201,11 +198,9 @@ const OperationCard = ({ op }: { op: OperationRow }) => {
           >
             <Typography
               sx={{
-                fontSize: '0.625rem',
+                fontSize: '0.75rem',
                 color: 'var(--color-text-muted)',
                 fontWeight: 700,
-                textTransform: 'uppercase',
-                letterSpacing: '0.06em',
               }}
             >
               АЕИ
@@ -237,11 +232,9 @@ const OperationCard = ({ op }: { op: OperationRow }) => {
             >
               <Typography
                 sx={{
-                  fontSize: '0.625rem',
+                  fontSize: '0.75rem',
                   color: 'var(--color-text-muted)',
                   fontWeight: 700,
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.06em',
                 }}
               >
                 Кол-во
@@ -303,8 +296,6 @@ const TypeBreakdown = ({ rows, total }: { rows: TypeShare[]; total: number }) =>
         sx={{
           fontSize: '0.75rem',
           fontWeight: 600,
-          letterSpacing: '0.08em',
-          textTransform: 'uppercase',
           color: 'var(--color-text-secondary)',
           mb: 1.5,
         }}
@@ -358,7 +349,7 @@ const TypeBreakdown = ({ rows, total }: { rows: TypeShare[]; total: number }) =>
                   },
                 }}
               />
-              <Typography sx={{ fontSize: '0.6875rem', color: 'var(--color-text-muted)', mt: 0.25 }}>
+              <Typography sx={{ fontSize: '0.75rem', color: 'var(--color-text-muted)', mt: 0.25 }}>
                 {row.operations_count} оп. · {share.toFixed(0)}%
               </Typography>
             </Box>
@@ -756,7 +747,7 @@ const OperationsPage = () => {
                           {earningFormula(op) && (
                             <Typography
                               sx={{
-                                fontSize: '0.6875rem',
+                                fontSize: '0.75rem',
                                 fontWeight: 500,
                                 color: 'var(--color-text-secondary)',
                                 lineHeight: 1.2,

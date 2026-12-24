@@ -1,4 +1,4 @@
-import { Card, CardContent, Typography, Box, Grow } from '@mui/material';
+import { Card, CardContent, Typography, Box, useMediaQuery } from '@mui/material';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import { alpha, useTheme } from '@mui/material/styles';
 import CurrencyDisplay from './CurrencyDisplay';
@@ -18,17 +18,18 @@ const OperationsDonutChart: React.FC<OperationsDonutChartProps> = ({
   period = 'текущий месяц',
 }) => {
   const muiTheme = useTheme();
+  const reduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
   const textSecondary = muiTheme.palette.text.secondary;
-  const fontMono = '"JetBrains Mono", "Fira Code", monospace';
+  const fontMono = 'var(--font-mono)';
   const chartPalette = [
     muiTheme.palette.primary.main,
     muiTheme.palette.secondary.main,
     muiTheme.palette.success.main,
     muiTheme.palette.info.main,
-    muiTheme.palette.warning.main,
     '#8B5CF6',
-    '#06B6D4',
-    '#F97316',
+    '#0891B2',
+    '#EA580C',
+    '#DB2777',
   ];
 
   const chartData = data
@@ -64,7 +65,7 @@ const OperationsDonutChart: React.FC<OperationsDonutChartProps> = ({
         >
           <Typography
             variant="subtitle2"
-            sx={{ fontWeight: 700, mb: 1, color: d.color }}
+            sx={{ fontWeight: 700, mb: 1, color: 'var(--color-text-primary)' }}
           >
             {d.name}
           </Typography>
@@ -109,7 +110,6 @@ const OperationsDonutChart: React.FC<OperationsDonutChartProps> = ({
   };
 
   return (
-    <Grow in timeout={1000}>
       <Card>
         <CardContent sx={{ p: { xs: 2, md: 3 } }}>
           <Box sx={{ mb: 3 }}>
@@ -149,15 +149,14 @@ const OperationsDonutChart: React.FC<OperationsDonutChartProps> = ({
                       outerRadius={100}
                       innerRadius={62}
                       dataKey="value"
-                      animationBegin={0}
-                      animationDuration={1400}
+                      isAnimationActive={!reduceMotion}
+                      animationDuration={400}
                     >
                       {chartData.map((entry, index) => (
                         <Cell
                           key={`cell-${index}`}
                           fill={entry.color}
                           style={{
-                            filter: `drop-shadow(0 4px 8px ${alpha(entry.color, 0.3)})`,
                             cursor: 'pointer',
                           }}
                         />
@@ -198,8 +197,7 @@ const OperationsDonutChart: React.FC<OperationsDonutChartProps> = ({
                           borderRadius: '50%',
                           backgroundColor: item.color,
                           flexShrink: 0,
-                          boxShadow: `0 0 6px ${alpha(item.color, 0.6)}`,
-                        }}
+                                        }}
                       />
                       <Box>
                         <Typography
@@ -219,7 +217,7 @@ const OperationsDonutChart: React.FC<OperationsDonutChartProps> = ({
                     <Typography
                       sx={{
                         fontWeight: 700,
-                        color: item.color,
+                        color: 'var(--color-text-primary)',
                         fontFamily: 'var(--font-mono)',
                         fontSize: '0.9375rem',
                         whiteSpace: 'nowrap',
@@ -241,7 +239,6 @@ const OperationsDonutChart: React.FC<OperationsDonutChartProps> = ({
           )}
         </CardContent>
       </Card>
-    </Grow>
   );
 };
 
